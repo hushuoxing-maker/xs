@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>像素世界 · 高级像素风格海报提示词生成器 - 古月AI智能体</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;font-family:"Courier New","Lucida Console",monospace;}
+body{
+  background:#0b0b0b;
+  color:#fff;
+  min-height:100vh;
+  padding:60px;
+}
+
+/* 背景像素化网格 */
+body::before{
+  content:"";
+  position:absolute;top:0;left:0;width:100%;height:100%;
+  background:repeating-linear-gradient(0deg,#111 0 1px,#0b0b0b 1px 4px),
+             repeating-linear-gradient(90deg,#111 0 1px,#0b0b0b 1px 4px);
+  opacity:0.15;
+  z-index:-1;
+}
+
+.container{max-width:1200px;margin:auto;position:relative;z-index:1;}
+h1{text-align:center;font-size:36px;margin-bottom:50px;font-weight:700;color:#ffcc00;text-shadow:2px 2px 4px #000;}
+
+.card{
+  background: rgba(20,20,20,0.85);
+  padding:28px;
+  border-radius:18px;
+  border: 2px solid #ffcc00;
+  box-shadow: 0 12px 28px rgba(0,0,0,0.6);
+  margin-bottom:32px;
+  transition:0.3s;
+}
+.card:hover{transform:translateY(-2px);box-shadow:0 15px 35px rgba(0,0,0,0.7);}
+
+label{font-size:15px;color:#ffcc66;opacity:0.9;}
+input{
+  width:100%;
+  padding:14px;
+  margin-top:8px;
+  margin-bottom:20px;
+  background:rgba(30,30,30,0.9);
+  border:1px solid #555;
+  border-radius:10px;
+  color:#fff;
+  font-size:16px;
+}
+button{
+  padding:14px 22px;
+  border:none;
+  border-radius:12px;
+  cursor:pointer;
+  font-size:16px;
+  font-weight:600;
+  background: linear-gradient(135deg,#ffcc00,#ffaa00);
+  color:#0b0b0b;
+  box-shadow:0 6px 16px rgba(0,0,0,0.6);
+  transition:0.3s;
+}
+button:hover{transform:translateY(-2px);box-shadow:0 9px 25px rgba(0,0,0,0.7);}
+.generate{width:100%;margin-top:12px;}
+
+.results{
+  display:grid;
+  grid-template-columns:repeat(auto-fill,minmax(460px,1fr));
+  gap:20px;
+  margin-top:40px;
+}
+
+.promptCard{
+  background: rgba(40,40,40,0.9);
+  border-radius:16px;
+  border-left:5px solid #ffcc00;
+  padding:22px;
+  line-height:1.7;
+  position:relative;
+  box-shadow:0 8px 20px rgba(0,0,0,0.6);
+  transition:0.3s;
+}
+.promptCard:hover{transform:translateY(-1px);box-shadow:0 10px 25px rgba(0,0,0,0.7);}
+.promptTitle{font-size:18px;font-weight:700;margin-bottom:10px;color:#ffaa00;text-shadow:1px 1px 2px #000;}
+.promptText{white-space:pre-wrap;font-size:14px;opacity:0.95;color:#fff;}
+.copyBtn{
+  margin-top:14px;
+  background:linear-gradient(135deg,#ffaa00,#ffcc00);
+  padding:8px 18px;
+  border-radius:9px;
+  color:#0b0b0b;
+  border:none;
+  cursor:pointer;
+  font-weight:600;
+  transition:0.3s;
+}
+.copyBtn.copied{background:#ffbb33;color:#0b0b0b;}
+.copyBtn:hover{transform:translateY(-1px);}
+</style>
+</head>
+<body>
+<div class="container">
+<h1>像素世界 · 高级像素风格海报提示词生成器 - 古月AI智能体</h1>
+
+<div class="card">
+<label>海报主题</label>
+<input id="title" placeholder="例如：像素世界大冒险">
+<label>海报副标题</label>
+<input id="subtitle" placeholder="例如：复古像素风格游戏发布">
+<label>海报类型</label>
+<input id="type" placeholder="例如：游戏发布 / 独立音乐 / 数字艺术">
+<button class="generate" onclick="generate()">生成20组提示词</button>
+</div>
+
+<div id="results" class="results"></div>
+</div>
+
+<script>
+function rand(arr){return arr[Math.floor(Math.random()*arr.length)];}
+
+let assistTexts=[
+  "NEW GAME","SCORE","LIVE","限时活动","HOT","TOP 10","LEVEL UP","EXTRA LIFE",
+  "宝箱开启","任务提示","奖励领取","像素币","复古限量","按键操作","道具收集","像素狂欢"
+];
+
+let visualElements=[
+  "像素化勇者与怪物对战","像素城堡与关卡地图","像素森林场景","8-bit 太空冒险","16-bit 马赛克特效","像素金币与宝箱","红白机卡带与手柄","像素光效与像素火焰",
+  "像素对话框中的游戏剧情","像素武器与道具栏","像素迷宫探索","复古街机屏幕","CRT 扫描线效果","像素怪物与NPC互动","像素技能特效","像素城市场景组合"
+];
+
+let layoutStyles=[
+  "主标题大字屏幕中央，副标题像素小字在下方，辅助文字散落像素标签",
+  "主标题顶部横贯，副标题游戏对话框形式，辅助文字沿边缘分布",
+  "主标题像素字被像素云托起，副标题生命值条显示，辅助文字小标签点缀",
+  "标题贯穿画面中央，副标题弹窗小字，辅助文字散落在像素道具旁",
+  "主标题居中突出，副标题竖排像素字，辅助文字状态栏显示",
+  "主标题顶部大字，副标题小字在下方，辅助文字像素点缀层次化布局",
+  "主标题像素屏幕效果，副标题游戏提示框，辅助文字散落在画面角落",
+  "标题贯穿画面中央，副标题小型游戏界面，辅助文字道具栏嵌入"
+];
+
+function generate(){
+  let title=document.getElementById("title").value.trim();
+  let subtitle=document.getElementById("subtitle").value.trim();
+  let type=document.getElementById("type").value.trim();
+  if(!title){alert("请输入海报主题");return;}
+  let container=document.getElementById("results");
+  container.innerHTML="";
+  
+  for(let i=1;i<=20;i++){
+    let assist=rand(assistTexts);
+    let visual=rand(visualElements);
+    let layout=rand(layoutStyles);
+    
+    let text=`主标题：${title}
+副标题：${subtitle}
+海报类型：${type || "像素风格活动"}
+辅助文字：${assist}
+核心视觉元素：${visual}
+文字布局：${layout}
+风格：像素风格，高级视觉设计，8-bit/16-bit像素块美学，复古游戏感，方块构成，色彩饱和鲜明，数字记忆与怀旧科技感融合，整体布局参考经典像素游戏画面，视觉冲击力强。`;
+    
+    let card=document.createElement("div");
+    card.className="promptCard";
+    card.innerHTML=`
+      <div class="promptTitle">提示词 #${i}</div>
+      <div class="promptText">${text}</div>
+      <button class="copyBtn">复制提示词</button>
+    `;
+    let btn=card.querySelector("button");
+    btn.onclick=function(){
+      navigator.clipboard.writeText(text);
+      btn.innerText="已复制";
+      btn.classList.add("copied");
+      setTimeout(()=>{
+        btn.innerText="复制提示词";
+        btn.classList.remove("copied");
+      },3000);
+    };
+    container.appendChild(card);
+  }
+}
+</script>
+</body>
+</html>
